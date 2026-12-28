@@ -25,7 +25,7 @@ dialog button{padding:11px 16px;border-radius:12px;border:0;background:#7c4dff;c
 <button id="save">Simpan</button> <button id="cancel" style="background:#eee;color:#333">Batal</button>
 <button id="del" style="background:#e53935;display:none">Hapus</button></dialog>
 <script>
-const invoke=window.__TAURI__.core.invoke;let accounts=[],editId=null;
+const invoke=(window.__TAURI__&&window.__TAURI__.core)?window.__TAURI__.core.invoke:window.__TAURI_INTERNALS__.invoke;let accounts=[],editId=null;
 async function load(){accounts=await invoke('list_accounts');render()}
 function render(){const q=document.getElementById('q').value.toLowerCase();const el=document.getElementById('list');
  const rows=accounts.filter(a=>a.name.toLowerCase().includes(q));
