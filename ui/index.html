@@ -10,7 +10,7 @@ body{max-width:640px;margin:0 auto}header{padding:calc(20px + env(safe-area-inse
 .edit{font-size:18px;color:#7c4dff;background:#efeaff;border:0;border-radius:10px;padding:6px 10px}.star{margin-left:auto;font-size:20px;color:#c9c2e8;background:none;border:0}.star.on{color:#ffb300}
 .fab{position:fixed;right:18px;bottom:calc(22px + env(safe-area-inset-bottom));background:#7c4dff;color:#fff;border:0;border-radius:999px;padding:15px 20px;font-size:15px;font-weight:650;box-shadow:0 8px 24px rgba(124,77,255,.4)}
 .bar{position:fixed;left:18px;bottom:calc(22px + env(safe-area-inset-bottom));display:flex;gap:8px}.bar button{background:#fff;border:1px solid #ddd6f5;border-radius:999px;padding:12px 16px;font-weight:600}
-dialog{border:0;border-radius:18px;padding:20px;width:min(92vw,380px)}dialog input{width:100%;padding:11px;margin:6px 0 12px;border:1px solid #ddd6f5;border-radius:12px}
+#dlg{display:none;position:fixed;inset:0;margin:auto;height:fit-content;background:#fff;z-index:9;box-shadow:0 10px 40px rgba(0,0,0,.25);border:0;border-radius:18px;padding:20px;width:min(92vw,380px)}dialog input{width:100%;padding:11px;margin:6px 0 12px;border:1px solid #ddd6f5;border-radius:12px}
 dialog button{padding:11px 16px;border-radius:12px;border:0;background:#7c4dff;color:#fff;font-weight:650}
 .empty{text-align:center;color:#6b6390;padding:40px 0}
 </style></head><body>
@@ -38,11 +38,11 @@ function render(){const q=document.getElementById('q').value.toLowerCase();const
   el.appendChild(d)})}
 function openEdit(a){editId=a?a.id:null;document.getElementById('dlgTitle').textContent=a?'Edit Akun':'Tambah Akun';
  document.getElementById('fName').value=a?a.name:'';document.getElementById('fUrl').value=a?a.url:'https://muse.ai';
- document.getElementById('del').style.display=a?'':'none';document.getElementById('dlg').showModal()}
+ document.getElementById('del').style.display=a?'':'none';document.getElementById('dlg').style.display='block'}
 document.getElementById('add').onclick=()=>openEdit(null);
-document.getElementById('cancel').onclick=()=>document.getElementById('dlg').close();
-document.getElementById('save').onclick=async()=>{await invoke('save_account',{id:editId,name:document.getElementById('fName').value,url:document.getElementById('fUrl').value});document.getElementById('dlg').close();load()};
-document.getElementById('del').onclick=async()=>{await invoke('delete_account',{id:editId});document.getElementById('dlg').close();load()};
+document.getElementById('cancel').onclick=()=>document.getElementById('dlg').style.display='none';
+document.getElementById('save').onclick=async()=>{await invoke('save_account',{id:editId,name:document.getElementById('fName').value,url:document.getElementById('fUrl').value});document.getElementById('dlg').style.display='none';load()};
+document.getElementById('del').onclick=async()=>{await invoke('delete_account',{id:editId});document.getElementById('dlg').style.display='none';load()};
 document.getElementById('q').oninput=render;
 document.getElementById('backup').onclick=async()=>alert(await invoke('backup'));
 document.getElementById('restore').onclick=async()=>{alert(await invoke('restore'));load()};
