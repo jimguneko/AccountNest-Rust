@@ -1,15 +1,15 @@
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>AccountNest</title><style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#f4f2fb;color:#241d3f}
-body{max-width:640px;margin:0 auto}header{padding:20px 18px 8px}h1{margin:0;font-size:26px}.sub{color:#6b6390;font-size:13px;margin-top:2px}
+body{max-width:640px;margin:0 auto}header{padding:calc(20px + env(safe-area-inset-top)) 18px 8px}h1{margin:0;font-size:26px}.sub{color:#6b6390;font-size:13px;margin-top:2px}
 .search{margin:12px 18px;padding:12px 14px;border-radius:14px;border:1px solid #ddd6f5;width:calc(100% - 36px);font-size:15px}
 #list{padding:0 18px 110px;display:grid;gap:10px}
 .card{background:#fff;border-radius:16px;padding:14px 16px;display:flex;align-items:center;gap:12px;box-shadow:0 2px 10px rgba(60,40,140,.07);cursor:pointer}
 .avatar{width:44px;height:44px;border-radius:50%;background:#7c4dff;color:#fff;display:grid;place-items:center;font-weight:700;font-size:18px;flex:none}
 .name{font-weight:650}.url{color:#6b6390;font-size:12px;word-break:break-all}
 .edit{font-size:18px;color:#7c4dff;background:#efeaff;border:0;border-radius:10px;padding:6px 10px}.star{margin-left:auto;font-size:20px;color:#c9c2e8;background:none;border:0}.star.on{color:#ffb300}
-.fab{position:fixed;right:18px;bottom:22px;background:#7c4dff;color:#fff;border:0;border-radius:999px;padding:15px 20px;font-size:15px;font-weight:650;box-shadow:0 8px 24px rgba(124,77,255,.4)}
-.bar{position:fixed;left:18px;bottom:22px;display:flex;gap:8px}.bar button{background:#fff;border:1px solid #ddd6f5;border-radius:999px;padding:12px 16px;font-weight:600}
+.fab{position:fixed;right:18px;bottom:calc(22px + env(safe-area-inset-bottom));background:#7c4dff;color:#fff;border:0;border-radius:999px;padding:15px 20px;font-size:15px;font-weight:650;box-shadow:0 8px 24px rgba(124,77,255,.4)}
+.bar{position:fixed;left:18px;bottom:calc(22px + env(safe-area-inset-bottom));display:flex;gap:8px}.bar button{background:#fff;border:1px solid #ddd6f5;border-radius:999px;padding:12px 16px;font-weight:600}
 dialog{border:0;border-radius:18px;padding:20px;width:min(92vw,380px)}dialog input{width:100%;padding:11px;margin:6px 0 12px;border:1px solid #ddd6f5;border-radius:12px}
 dialog button{padding:11px 16px;border-radius:12px;border:0;background:#7c4dff;color:#fff;font-weight:650}
 .empty{text-align:center;color:#6b6390;padding:40px 0}
