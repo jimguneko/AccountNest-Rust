@@ -145,7 +145,7 @@ pub fn run() {
         .plugin(tauri_plugin_fs::init())
         .invoke_handler(tauri::generate_handler![
             list_accounts, save_account, delete_account, toggle_favorite,
-            open_account, backup, restore, backup_bytes, restore_bytes
+            open_account, backup, restore, backup_bytes, restore_bytes, restore_path
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
@@ -165,4 +165,13 @@ fn restore_bytes(app: AppHandle, data: Vec<u8>) -> String {
     let tmp = dir.join("tmp-restore.zip");
     if fs::write(&tmp, &data).is_err() { return "Gagal menulis file restore.".into(); }
     restore(app, tmp.to_string_lossy().to_string())
+}
+
+#[tauri::command]
+fn restore_path(app: AppHandle, path: String) -> String {
+    // Android file picker memberi content URI; plugin fs membacanya di sisi Rust.
+    use tauri_plugin_fs::FsExt;
+    let parsed: tauri_plugin_fs::FilePath = match path.parse() { Ok(p) => p, Err(_) => return "Alamat file tidak valid.".into() };
+    let bytes = match app.fs().read(parsed) { Ok(b) => b, Err(e) => return format!("Gagal membaca file backup: {e}") };
+    restore_bytes(app, bytes)
 }
