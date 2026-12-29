@@ -71,11 +71,11 @@ fn open_account(app: AppHandle, id: u64) -> Result<(), String> {
 }
 
 #[tauri::command]
-fn backup(app: AppHandle) -> String {
+fn backup(app: AppHandle, path: String) -> String {
     // Backup: accounts.json + folder profiles (sesi login) dalam satu ZIP
     // di folder unduhan aplikasi. Restore mengganti persis, id dipertahankan.
     let dir = data_dir(&app);
-    let out_path = dir.join("accountnest-backup.zip");
+    let out_path = std::path::PathBuf::from(&path);
     let file = match fs::File::create(&out_path) { Ok(f) => f, Err(e) => return format!("Gagal backup: {e}") };
     let mut zip = zip::ZipWriter::new(file);
     let opts = zip::write::SimpleFileOptions::default();
@@ -108,9 +108,9 @@ fn backup(app: AppHandle) -> String {
 }
 
 #[tauri::command]
-fn restore(app: AppHandle) -> String {
+fn restore(app: AppHandle, path: String) -> String {
     let dir = data_dir(&app);
-    let zip_path = dir.join("accountnest-backup.zip");
+    let zip_path = std::path::PathBuf::from(&path);
     let file = match fs::File::open(&zip_path) { Ok(f) => f, Err(_) => return "File backup tidak ditemukan.".into() };
     let mut archive = match zip::ZipArchive::new(file) { Ok(a) => a, Err(e) => return format!("Backup rusak: {e}") };
     for i in 0..archive.len() {
@@ -130,6 +130,7 @@ fn restore(app: AppHandle) -> String {
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
+        .plugin(tauri_plugin_dialog::init())
         .invoke_handler(tauri::generate_handler![
             list_accounts, save_account, delete_account, toggle_favorite,
             open_account, backup, restore
