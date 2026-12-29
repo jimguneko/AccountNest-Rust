@@ -131,11 +131,27 @@ fn restore(app: AppHandle, path: String) -> String {
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_fs::init())
         .invoke_handler(tauri::generate_handler![
             list_accounts, save_account, delete_account, toggle_favorite,
-            open_account, backup, restore
+            open_account, backup, restore, backup_bytes, restore_bytes
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
 }
 // rebuild
+
+#[tauri::command]
+fn backup_bytes(app: AppHandle) -> Vec<u8> {
+    let dir = data_dir(&app);
+    let tmp = dir.join("tmp-backup.zip");
+    let _ = backup(app.clone(), tmp.to_string_lossy().to_string());
+    fs::read(&tmp).unwrap_or_default()
+}
+#[tauri::command]
+fn restore_bytes(app: AppHandle, data: Vec<u8>) -> String {
+    let dir = data_dir(&app);
+    let tmp = dir.join("tmp-restore.zip");
+    if fs::write(&tmp, &data).is_err() { return "Gagal menulis file restore.".into(); }
+    restore(app, tmp.to_string_lossy().to_string())
+}

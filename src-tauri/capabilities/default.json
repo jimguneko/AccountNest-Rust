@@ -6,7 +6,10 @@
     "main"
   ],
   "permissions": [
-    "core:default",
-    "dialog:default"
+    "fs:default",
+    "dialog:default",
+    "fs:allow-read-file",
+    "fs:allow-write-file",
+    "core:default"
   ]
 }

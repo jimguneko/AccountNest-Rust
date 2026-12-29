@@ -57,8 +57,8 @@ document.getElementById('save').onclick=async()=>{await invoke('save_account',{i
 document.getElementById('del').onclick=async()=>{await invoke('delete_account',{id:editId});document.getElementById('dlg').style.display='none';load()};
 document.getElementById('fPreset').onchange=e=>{if(e.target.value){document.getElementById('fUrl').value=e.target.value;document.getElementById('fName').value=e.target.options[e.target.selectedIndex].text}};
 document.getElementById('q').oninput=render;
-document.getElementById('backup').onclick=async()=>{const p=await invoke('plugin:dialog|save',{options:{defaultPath:'accountnest-backup.zip',filters:[{name:'Backup',extensions:['zip']}]}});if(p)alert(await invoke('backup',{path:p}))};
-document.getElementById('restore').onclick=async()=>{const p=await invoke('plugin:dialog|open',{options:{multiple:false,filters:[{name:'Backup',extensions:['zip']}]}});if(p){alert(await invoke('restore',{path:p}));load()}};
+document.getElementById('backup').onclick=async()=>{const p=await invoke('plugin:dialog|save',{options:{defaultPath:'accountnest-backup.zip',filters:[{name:'Backup',extensions:['zip']}]}});if(p){const b=await invoke('backup_bytes');await invoke('plugin:fs|write_file',{path:p,contents:Array.from(new Uint8Array(b))});alert('Backup tersimpan')}};
+document.getElementById('restore').onclick=async()=>{const p=await invoke('plugin:dialog|open',{options:{multiple:false,filters:[{name:'Backup',extensions:['zip']}]}});if(p){const b=await invoke('plugin:fs|read_file',{path:p});alert(await invoke('restore_bytes',{data:Array.from(new Uint8Array(b))}));load()}};
 
 const cfg=JSON.parse(localStorage.getItem('cfg')||'{"lock":"off","pin":"","theme":"light","font":16,"sort":"fav"}');
 function applyCfg(){document.body.style.fontSize=cfg.font+'px';document.body.style.background=cfg.theme=='dark'?'#17122b':'#f4f2fb';document.body.style.color=cfg.theme=='dark'?'#f4f2fb':'#241d3f';localStorage.setItem('cfg',JSON.stringify(cfg));render()}
