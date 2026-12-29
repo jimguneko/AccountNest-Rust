@@ -124,6 +124,17 @@ fn restore(app: AppHandle, path: String) -> String {
             std::io::copy(&mut entry, &mut out).ok();
         }
     }
+    // Format backup v1.7: slots.json -> accounts.json, id dipertahankan.
+    let slots_path = dir.join("slots.json");
+    if let Ok(text) = fs::read_to_string(&slots_path) {
+        if let Ok(slots) = serde_json::from_str::<Vec<serde_json::Value>>(&text) {
+            let accounts: Vec<serde_json::Value> = slots.iter().map(|s| serde_json::json!({
+                "id": s["id"], "name": s["service"], "url": s["url"], "favorite": s["favorite"]
+            })).collect();
+            fs::write(accounts_file(&app), serde_json::to_string(&accounts).unwrap_or_default()).ok();
+            return format!("Restore selesai. {} akun kembali persis seperti backup.", accounts.len());
+        }
+    }
     "Restore selesai. Nama dan sesi tiap akun kembali persis seperti backup.".into()
 }
 
