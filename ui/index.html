@@ -17,20 +17,29 @@ dialog button{padding:11px 16px;border-radius:12px;border:0;background:#7c4dff;c
 <header><h1>AccountNest</h1><div class="sub">Semua akunmu, satu tempat. Sesi tiap akun terpisah.</div></header>
 <input class="search" id="q" placeholder="Cari akun…">
 <div id="list"></div>
-<div class="bar"><button id="backup">Backup</button><button id="restore">Restore</button></div>
+<button id="settings" style="position:fixed;right:18px;top:calc(18px + env(safe-area-inset-top));background:#fff;border:1px solid #ddd6f5;border-radius:999px;padding:10px 14px;font-weight:650">⚙ Setting</button><div class="bar"><button id="backup">Backup</button><button id="restore">Restore</button></div>
 <button class="fab" id="add">+ Tambah Akun</button>
 <dialog id="dlg"><h3 id="dlgTitle">Tambah Akun</h3>
 <label>Pilih preset akun</label><select id="fPreset" style="width:100%;padding:11px;margin:6px 0 12px;border:1px solid #ddd6f5;border-radius:12px"><option value="">— ketik sendiri —</option><option value="https://muse.ai">Muse</option><option value="https://chatgpt.com">ChatGPT</option><option value="https://gemini.google.com">Gemini</option><option value="https://claude.ai">Claude</option><option value="https://labs.google/fx/tools/flow">Flow</option><option value="https://suno.com">Suno</option><option value="https://elevenlabs.io">ElevenLabs</option><option value="https://www.dola.com">Dola</option><option value="https://www.perplexity.ai">Perplexity</option><option value="https://chat.deepseek.com">DeepSeek</option><option value="https://grok.com">Grok</option><option value="https://copilot.microsoft.com">Microsoft Copilot</option><option value="https://poe.com">Poe</option><option value="https://www.meta.ai">Meta AI</option><option value="https://chat.mistral.ai">Mistral Le Chat</option><option value="https://www.kimi.com">Kimi</option><option value="https://chat.qwen.ai">Qwen Chat</option><option value="https://manus.im">Manus</option><option value="https://notebooklm.google.com">NotebookLM</option><option value="https://leonardo.ai">Leonardo AI</option><option value="https://ideogram.ai">Ideogram</option><option value="https://runwayml.com">Runway</option><option value="https://klingai.com">Kling AI</option><option value="https://lumalabs.ai/dream-machine">Luma</option><option value="https://www.heygen.com">HeyGen</option><option value="https://gamma.app">Gamma</option><option value="https://www.youtube.com">YouTube</option><option value="https://www.instagram.com">Instagram</option><option value="https://www.tiktok.com">TikTok</option><option value="https://www.facebook.com">Facebook</option><option value="https://web.whatsapp.com">WhatsApp Web</option><option value="https://x.com">X</option><option value="https://mail.google.com">Gmail</option><option value="https://drive.google.com">Google Drive</option><option value="https://calendar.google.com">Google Calendar</option><option value="https://www.bca.co.id">BCA Mobile Web</option><option value="https://www.dana.id">DANA</option><option value="https://www.ovo.id">OVO</option><option value="https://gopay.co.id">GoPay</option><option value="https://bibit.id">Bibit</option><option value="https://www.notion.so">Notion</option><option value="https://trello.com">Trello</option><option value="https://slack.com">Slack</option><option value="https://www.canva.com">Canva</option><option value="https://docs.google.com">Google Docs</option><option value="https://www.tokopedia.com">Tokopedia</option><option value="https://shopee.co.id">Shopee</option><option value="https://www.lazada.co.id">Lazada</option><option value="https://www.bukalapak.com">Bukalapak</option><option value="https://open.spotify.com">Spotify</option><option value="https://www.netflix.com">Netflix</option><option value="https://www.vidio.com">Vidio</option><option value="https://www.duolingo.com">Duolingo</option><option value="https://www.coursera.org">Coursera</option><option value="https://www.khanacademy.org">Khan Academy</option><option value="https://www.kompas.com">Kompas</option><option value="https://www.detik.com">Detik</option></select><label>Nama akun</label><input id="fName" placeholder="cth: Nova">
 <label>Alamat URL</label><input id="fUrl" placeholder="https://muse.ai">
 <button id="save">Simpan</button> <button id="cancel" style="background:#eee;color:#333">Batal</button>
 <button id="del" style="background:#e53935;display:none">Hapus</button></dialog>
+<div id="setDlg" style="display:none;position:fixed;inset:0;margin:auto;height:fit-content;background:#fff;z-index:10;box-shadow:0 10px 40px rgba(0,0,0,.25);border-radius:18px;padding:20px;width:min(92vw,380px)">
+<h3>Setting</h3>
+<label>Kunci aplikasi</label><select id="setLock" style="width:100%;padding:11px;margin:6px 0 12px;border:1px solid #ddd6f5;border-radius:12px"><option value="off">Mati</option><option value="pin">PIN</option><option value="pattern">Pola 3x3</option><option value="fingerprint">Sidik jari</option></select>
+<label>Tema</label><select id="setTheme" style="width:100%;padding:11px;margin:6px 0 12px;border:1px solid #ddd6f5;border-radius:12px"><option value="light">Terang</option><option value="dark">Gelap</option></select>
+<label>Ukuran huruf</label><select id="setFont" style="width:100%;padding:11px;margin:6px 0 12px;border:1px solid #ddd6f5;border-radius:12px"><option value="14">Kecil</option><option value="16">Normal</option><option value="18">Besar</option><option value="20">Sangat besar</option></select>
+<label>Urutan akun</label><select id="setSort" style="width:100%;padding:11px;margin:6px 0 12px;border:1px solid #ddd6f5;border-radius:12px"><option value="fav">Favorit di atas</option><option value="name">Nama A-Z</option><option value="new">Terbaru</option></select>
+<div id="setInfo" style="color:#6b6390;font-size:13px;margin:8px 0"></div>
+<button id="setClose" style="padding:11px 16px;border-radius:12px;border:0;background:#7c4dff;color:#fff;font-weight:650">Tutup</button></div>
+<div id="lockScreen" style="display:none;position:fixed;inset:0;background:#241d3f;color:#fff;z-index:20;text-align:center;padding-top:30vh"><h2>AccountNest terkunci</h2><div id="lockBody"></div></div>
 <script>
 const invoke=(window.__TAURI_INTERNALS__||{}).invoke;let accounts=[],editId=null;
 async function load(){accounts=await invoke('list_accounts');render()}
 function render(){const q=document.getElementById('q').value.toLowerCase();const el=document.getElementById('list');
- const rows=accounts.filter(a=>a.name.toLowerCase().includes(q));
+ let rows=accounts.filter(a=>a.name.toLowerCase().includes(q));
  el.innerHTML=rows.length?'':'<div class="empty">Belum ada akun. Ketuk + Tambah Akun.</div>';
- rows.forEach(a=>{const d=document.createElement('div');d.className='card';
+ if(cfg.sort=='name')rows.sort((a,b)=>a.name.localeCompare(b.name));else if(cfg.sort=='new')rows.sort((a,b)=>b.id-a.id);else rows.sort((a,b)=>(b.favorite-a.favorite));rows.forEach(a=>{const d=document.createElement('div');d.className='card';
   d.innerHTML=`<div class="avatar">${a.name[0].toUpperCase()}</div><div><div class="name">${a.name}</div><div class="url">${a.url}</div></div><button class="star ${a.favorite?'on':''}">★</button><button class="edit" title="Edit">✎</button>`;
   d.onclick=()=>invoke('open_account',{id:a.id});
   d.querySelector('.edit').onclick=e=>{e.stopPropagation();openEdit(a)};
@@ -47,5 +56,15 @@ document.getElementById('fPreset').onchange=e=>{if(e.target.value){document.getE
 document.getElementById('q').oninput=render;
 document.getElementById('backup').onclick=async()=>{const p=await invoke('plugin:dialog|save',{options:{defaultPath:'accountnest-backup.zip',filters:[{name:'Backup',extensions:['zip']}]}});if(p)alert(await invoke('backup',{path:p}))};
 document.getElementById('restore').onclick=async()=>{const p=await invoke('plugin:dialog|open',{options:{multiple:false,filters:[{name:'Backup',extensions:['zip']}]}});if(p){alert(await invoke('restore',{path:p}));load()}};
+
+const cfg=JSON.parse(localStorage.getItem('cfg')||'{"lock":"off","pin":"","theme":"light","font":16,"sort":"fav"}');
+function applyCfg(){document.body.style.fontSize=cfg.font+'px';document.body.style.background=cfg.theme=='dark'?'#17122b':'#f4f2fb';document.body.style.color=cfg.theme=='dark'?'#f4f2fb':'#241d3f';localStorage.setItem('cfg',JSON.stringify(cfg));render()}
+document.getElementById('settings').onclick=()=>{setLock.value=cfg.lock;setTheme.value=cfg.theme;setFont.value=cfg.font;setSort.value=cfg.sort;setInfo.textContent='Versi 1.0 Final • '+accounts.length+' akun';setDlg.style.display='block'};
+setClose.onclick=()=>setDlg.style.display='none';
+setTheme.onchange=e=>{cfg.theme=e.target.value;applyCfg()};
+setFont.onchange=e=>{cfg.font=+e.target.value;applyCfg()};
+setSort.onchange=e=>{cfg.sort=e.target.value;applyCfg()};
+setLock.onchange=e=>{cfg.lock=e.target.value;if(cfg.lock=='pin'){cfg.pin=prompt('Buat PIN baru:')||''}applyCfg();alert('Kunci: '+cfg.lock)};
+applyCfg();
 load();
 </script></body></html>
