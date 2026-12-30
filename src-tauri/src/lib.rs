@@ -55,18 +55,10 @@ fn toggle_favorite(app: AppHandle, id: u64) {
 fn open_account(app: AppHandle, id: u64) -> Result<(), String> {
     let list = load(&app);
     let acc = list.iter().find(|a| a.id == id).ok_or("akun tidak ditemukan")?;
-    let label = format!("slot_{}", acc.id);
-    if let Some(w) = app.get_webview_window(&label) { w.set_focus().ok(); return Ok(()); }
     let url: tauri::Url = acc.url.parse().map_err(|e| format!("{e}"))?;
-    // Sesi terpisah per akun: direktori data sendiri per slot_<id>,
-    // nama/id tidak pernah diganti supaya sesi selalu nyambung ke akunnya.
-    let dir = data_dir(&app).join("profiles").join(&label);
-    fs::create_dir_all(&dir).ok();
-    tauri::WebviewWindowBuilder::new(&app, &label, tauri::WebviewUrl::External(url))
-        .title(&acc.name)
-        .data_directory(dir)
-        .build()
-        .map_err(|e| format!("{e}"))?;
+    // Android hanya satu jendela: navigasikan WebView utama ke situs akun.
+    let w = app.get_webview_window("main").ok_or("jendela utama tidak ditemukan")?;
+    w.navigate(url).map_err(|e| format!("{e}"))?;
     Ok(())
 }
 

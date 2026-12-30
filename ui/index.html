@@ -44,7 +44,7 @@ function render(){const q=document.getElementById('q').value.toLowerCase();const
  el.innerHTML=rows.length?'':'<div class="empty">Belum ada akun. Ketuk + Tambah Akun.</div>';
  if(cfg.sort=='name')rows.sort((a,b)=>a.name.localeCompare(b.name));else if(cfg.sort=='new')rows.sort((a,b)=>b.id-a.id);else rows.sort((a,b)=>(b.favorite-a.favorite));rows.forEach(a=>{const d=document.createElement('div');d.className='card';
   d.innerHTML=`<div class="avatar">${a.name[0].toUpperCase()}</div><div><div class="name">${a.name}</div><div class="url">${a.url}</div></div><button class="star ${a.favorite?'on':''}">★</button><button class="edit" title="Edit">✎</button>`;
-  d.onclick=()=>invoke('open_account',{id:a.id});
+  d.onclick=async()=>{try{await invoke('open_account',{id:a.id})}catch(e){alert('Gagal membuka akun: '+e)}};
   d.querySelector('.edit').onclick=e=>{e.stopPropagation();openEdit(a)};
   d.querySelector('.star').onclick=async e=>{e.stopPropagation();await invoke('toggle_favorite',{id:a.id});load()};
   el.appendChild(d)})}
