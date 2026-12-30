@@ -193,6 +193,40 @@ class BrowserActivity : AppCompatActivity() {
             }
         })
 
+        // Download manager: unduhan dari situs akun masuk folder Download
+        // lewat DownloadManager Android, cookie sesi profil ikut terkirim.
+        webView.setDownloadListener { dlUrl, userAgent, contentDisposition, mimeType, _ ->
+            try {
+                val fileName = android.webkit.URLUtil.guessFileName(dlUrl, contentDisposition, mimeType)
+                val request = android.app.DownloadManager.Request(Uri.parse(dlUrl)).apply {
+                    setMimeType(mimeType)
+                    addRequestHeader("User-Agent", userAgent)
+                    val cookies = try {
+                        ProfileStore.getInstance().getProfile(profileName)?.cookieManager?.getCookie(dlUrl)
+                    } catch (_: Exception) { null }
+                    if (!cookies.isNullOrBlank()) addRequestHeader("Cookie", cookies)
+                    setTitle(fileName)
+                    setDescription("Mengunduh $fileName")
+                    setNotificationVisibility(
+                        android.app.DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED
+                    )
+                    setDestinationInExternalPublicDir(
+                        android.os.Environment.DIRECTORY_DOWNLOADS, fileName
+                    )
+                }
+                val dm = getSystemService(DOWNLOAD_SERVICE) as android.app.DownloadManager
+                dm.enqueue(request)
+                android.widget.Toast.makeText(
+                    this, "Mengunduh $fileName ke folder Download", android.widget.Toast.LENGTH_LONG
+                ).show()
+            } catch (e: Exception) {
+                Log.e(TAG, "download gagal: ${e.message}")
+                android.widget.Toast.makeText(
+                    this, "Gagal mengunduh: ${e.message}", android.widget.Toast.LENGTH_LONG
+                ).show()
+            }
+        }
+
         if (url.isNotEmpty()) webView.loadUrl(url)
     }
 
