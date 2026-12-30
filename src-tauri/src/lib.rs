@@ -33,15 +33,10 @@ fn data_dir(app: &AppHandle) -> PathBuf {
     fs::create_dir_all(&d).ok();
     d
 }
-/// Folder data aplikasi Android (<dataDir>); app_data_dir adalah
-/// <dataDir>/id.tuah.accountnest.rust, sedangkan data WebView Android
-/// ada di <dataDir>/app_webview.
-fn android_data_root(app: &AppHandle) -> PathBuf {
-    data_dir(app)
-        .parent()
-        .map(|p| p.to_path_buf())
-        .unwrap_or_else(|| data_dir(app))
-}
+/// Folder data aplikasi Android (<dataDir>). Di Android, app_data_dir
+/// Tauri adalah dataDir itu sendiri (tanpa identifier), dan data
+/// WebView ada di <dataDir>/app_webview.
+fn android_data_root(app: &AppHandle) -> PathBuf { data_dir(app) }
 fn webview_dir(app: &AppHandle) -> PathBuf { android_data_root(app).join("app_webview") }
 fn pending_webview_dir(app: &AppHandle) -> PathBuf {
     android_data_root(app).join("pending-webview")
@@ -258,7 +253,7 @@ fn restore(app: AppHandle, path: String) -> String {
     let pending = pending_webview_dir(&app);
     fs::remove_dir_all(&pending).ok();
     fs::remove_file(pending_flag(&app)).ok();
-    let mut has_webview = false;
+    let mut webview_files: usize = 0;
     let mut slots_text: Option<String> = None;
     let mut accounts_text: Option<String> = None;
 
@@ -297,7 +292,7 @@ fn restore(app: AppHandle, path: String) -> String {
             }
             if let Ok(mut out) = fs::File::create(&target) {
                 if std::io::copy(&mut entry, &mut out).is_ok() {
-                    has_webview = true;
+                    webview_files += 1;
                 }
             }
             continue;
@@ -344,12 +339,13 @@ fn restore(app: AppHandle, path: String) -> String {
         }
     }
 
-    if has_webview {
+    if webview_files > 0 {
         // Flag ditulis terakhir: hanya staging lengkap yang diterapkan.
         fs::write(pending_flag(&app), b"1").ok();
         return format!(
-            "Restore selesai. {} akun kembali persis seperti backup, sesi login tiap akun ikut. Aplikasi akan restart untuk menerapkan sesi. [RESTART]",
-            count.unwrap_or(0)
+            "Restore selesai. {} akun kembali persis seperti backup, sesi login tiap akun ikut ({} file sesi). Aplikasi akan restart untuk menerapkan sesi. [RESTART]",
+            count.unwrap_or(0),
+            webview_files
         );
     }
     format!(
