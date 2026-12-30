@@ -227,7 +227,60 @@ class BrowserActivity : AppCompatActivity() {
             }
         }
 
+        // Unduhan blob:/data: dari halaman (tombol Unduh Muse) tidak bisa
+        // lewat DownloadManager. Tangkap klik tautan unduh di JS, baca
+        // isinya sebagai base64, simpan ke folder Download lewat jembatan.
+        webView.addJavascriptInterface(BlobDownloader(), "AccountNestDownload")
+        webView.webViewClient = object : WebViewClient() {
+            override fun onPageFinished(view: WebView?, pageUrl: String?) {
+                view?.evaluateJavascript(BLOB_HOOK_JS, null)
+            }
+        }
+
         if (url.isNotEmpty()) webView.loadUrl(url)
+    }
+
+    inner class BlobDownloader {
+        @android.webkit.JavascriptInterface
+        fun saveBase64(fileName: String, mimeType: String, base64: String) {
+            Thread {
+                try {
+                    val safeName = fileName.replace(Regex("[^A-Za-z0-9._ -]"), "_")
+                        .ifBlank { "unduhan" }
+                    val bytes = android.util.Base64.decode(base64, android.util.Base64.DEFAULT)
+                    val values = android.content.ContentValues().apply {
+                        put(android.provider.MediaStore.Downloads.DISPLAY_NAME, safeName)
+                        if (mimeType.isNotBlank()) {
+                            put(android.provider.MediaStore.Downloads.MIME_TYPE, mimeType)
+                        }
+                        put(android.provider.MediaStore.Downloads.IS_PENDING, 1)
+                    }
+                    val uri = contentResolver.insert(
+                        android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI, values
+                    ) ?: throw Exception("gagal membuat file unduhan")
+                    contentResolver.openOutputStream(uri)?.use { it.write(bytes) }
+                    values.clear()
+                    values.put(android.provider.MediaStore.Downloads.IS_PENDING, 0)
+                    contentResolver.update(uri, values, null, null)
+                    runOnUiThread {
+                        android.widget.Toast.makeText(
+                            this@BrowserActivity,
+                            "Terunduh: $safeName (folder Download)",
+                            android.widget.Toast.LENGTH_LONG
+                        ).show()
+                    }
+                } catch (e: Exception) {
+                    Log.e(TAG, "simpan blob gagal: ${e.message}")
+                    runOnUiThread {
+                        android.widget.Toast.makeText(
+                            this@BrowserActivity,
+                            "Gagal mengunduh: ${e.message}",
+                            android.widget.Toast.LENGTH_LONG
+                        ).show()
+                    }
+                }
+            }.start()
+        }
     }
 
     override fun onPause() {
@@ -259,3 +312,29 @@ class BrowserActivity : AppCompatActivity() {
         private const val TAG = "AccountNest"
     }
 }
+
+private const val BLOB_HOOK_JS = """
+(function(){
+  if (window.__anBlobHook) return; window.__anBlobHook = true;
+  document.addEventListener('click', function(e){
+    var a = e.target.closest && e.target.closest('a[download], a[href^="blob:"], a[href^="data:"]');
+    if (!a) return;
+    var href = a.href || '';
+    if (href.indexOf('blob:') !== 0 && href.indexOf('data:') !== 0) return;
+    e.preventDefault(); e.stopPropagation();
+    var name = a.getAttribute('download') || 'unduhan';
+    fetch(href).then(function(r){ return r.blob(); }).then(function(b){
+      var reader = new FileReader();
+      reader.onload = function(){
+        var result = String(reader.result || '');
+        var base64 = result.substring(result.indexOf(',') + 1);
+        window.AccountNestDownload.saveBase64(name, b.type || '', base64);
+      };
+      reader.readAsDataURL(b);
+    }).catch(function(err){
+      window.AccountNestDownload.saveBase64(name + '.gagal.txt', 'text/plain',
+        btoa('Gagal membaca unduhan: ' + err));
+    });
+  }, true);
+})();
+"""
