@@ -66,7 +66,18 @@ class BrowserActivity : AppCompatActivity() {
             setPadding(pad, pad, pad, pad)
             text = name
         }
+        val backButton = android.widget.Button(this).apply {
+            text = "← Kembali ke Daftar Akun"
+            setBackgroundColor(Color.parseColor("#7C4DFF"))
+            setTextColor(Color.WHITE)
+            textSize = 15f
+            setOnClickListener { finish() }
+        }
         webView = WebView(this)
+        root.addView(backButton, LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT,
+            LinearLayout.LayoutParams.WRAP_CONTENT
+        ))
         root.addView(header, LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT,
             LinearLayout.LayoutParams.WRAP_CONTENT
